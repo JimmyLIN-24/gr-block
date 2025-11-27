@@ -1,0 +1,60 @@
+id: battack_preloaded_triggered_source
+label: Preloaded Triggered Source
+category: '[BAttack]'
+
+parameters:
+-   id: file
+    label: File
+    dtype: file_open
+-   id: type
+    label: Output Type
+    dtype: enum
+    options: [complex, float, int, short, byte]
+    option_attributes:
+        size: [gr.sizeof_gr_complex, gr.sizeof_float, gr.sizeof_int, gr.sizeof_short, gr.sizeof_char]
+    hide: part
+-   id: repeat
+    label: Repeat
+    dtype: enum
+    options: ['True', 'False']
+    option_labels: ['Yes', 'No']
+    default: 'False'
+-   id: use_trigger
+    label: Use Trigger
+    dtype: enum
+    options: ['True', 'False']
+    option_labels: ['Yes', 'No']
+    default: 'True'
+-   id: threshold
+    label: Threshold
+    dtype: float
+    default: '0.5'
+    hide: ${ 'none' if use_trigger == 'True' else 'all' }
+
+inputs:
+-   domain: stream
+    dtype: float
+    label: trigger
+    optional: true
+-   domain: message
+    id: trigger_msg
+    optional: true
+
+outputs:
+-   domain: stream
+    dtype: ${ type }
+
+templates:
+    imports: import battack
+    make: battack.preloaded_triggered_source(${type.size}, ${file}, ${repeat}, ${use_trigger}, ${threshold})
+
+cpp_templates:
+    includes: ['#include <gnuradio/battack/preloaded_triggered_source.h>']
+    declarations: 'battack::preloaded_triggered_source::sptr ${id};'
+    make: 'this->${id} = battack::preloaded_triggered_source::make(${type.size}, ${file}, ${repeat}, ${use_trigger}, ${threshold});'
+    translations:
+        'True': 'true'
+        'False': 'false'
+
+file_format: 1
+
